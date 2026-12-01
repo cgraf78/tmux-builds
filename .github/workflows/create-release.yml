@@ -37,6 +37,15 @@ jobs:
           bash tests/release_policy.sh
           bash tests/build_sources.sh
 
+      # Advisory only: proves the fallback mirror URL serves pinned
+      # bytes, which the string assertion in tests/build_sources.sh
+      # cannot. A fallback-only outage must never block a build.
+      - name: Verify fallback mirror bytes
+        continue-on-error: true
+        env:
+          LIVE_MIRROR_CHECK: 1
+        run: bash tests/build_sources.sh
+
       - name: Compute metadata
         id: meta
         env:

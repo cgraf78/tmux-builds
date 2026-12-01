@@ -75,7 +75,19 @@ source_build_archive() (
       archive="libevent-$version-stable.tar.gz"
       urls=("https://github.com/libevent/libevent/releases/download/release-$version-stable/$archive")
       ;;
-    musl) urls=("https://musl.libc.org/releases/$archive") ;;
+    musl)
+      # musl.libc.org is a single small host: the Dec 1 scheduled run
+      # failed the linux-arm64 build when it was transiently unreachable
+      # (wget exit 4) and there was no second URL to try. Debian's
+      # .orig tarball is the pristine upstream tarball (verified
+      # byte-identical for 1.2.5 against the pinned SHA-256); the pin
+      # still fails closed if a future .orig ever differs. A MUSL_VERSION
+      # bump must re-verify the new .orig against the new pin
+      # (LIVE_MIRROR_CHECK=1 bash tests/build_sources.sh); the pool
+      # drops superseded .orig files, so the fallback rots once Debian
+      # moves to a newer musl.
+      urls=("https://musl.libc.org/releases/$archive" "https://deb.debian.org/debian/pool/main/m/musl/musl_${version}.orig.tar.gz")
+      ;;
     ncurses) urls=("https://invisible-island.net/archives/ncurses/$archive" "https://ftp.gnu.org/gnu/ncurses/$archive") ;;
     tmux) urls=("https://github.com/tmux/tmux/releases/download/$version/$archive") ;;
     utf8proc) urls=("https://github.com/JuliaStrings/utf8proc/releases/download/v$version/$archive") ;;
