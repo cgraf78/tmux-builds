@@ -89,7 +89,17 @@ source_build_archive() (
       urls=("https://musl.libc.org/releases/$archive" "https://deb.debian.org/debian/pool/main/m/musl/musl_${version}.orig.tar.gz")
       ;;
     ncurses) urls=("https://invisible-island.net/archives/ncurses/$archive" "https://ftp.gnu.org/gnu/ncurses/$archive") ;;
-    tmux) urls=("https://github.com/tmux/tmux/releases/download/$version/$archive") ;;
+    tmux)
+      # GitHub is the only upstream host for tmux releases: the PR's own
+      # arm64 leg failed downloading tmux 3.8 on a transient GitHub
+      # error (wget exit 8) while x86_64 fetched the same tarball.
+      # NetBSD's pkgsrc distfiles mirror caches the upstream tarball
+      # verbatim (verified byte-identical for 3.8 against the pinned
+      # SHA-256); the pin still fails closed if it ever differs.
+      # pkgsrc prunes superseded distfiles, so re-verify on a tmux bump
+      # (LIVE_MIRROR_CHECK=1 bash tests/build_sources.sh).
+      urls=("https://github.com/tmux/tmux/releases/download/$version/$archive" "https://cdn.netbsd.org/pub/pkgsrc/distfiles/$archive")
+      ;;
     utf8proc) urls=("https://github.com/JuliaStrings/utf8proc/releases/download/v$version/$archive") ;;
     zlib)
       # zlib.net only retains the latest release. GitHub is the durable mirror.
