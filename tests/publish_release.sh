@@ -82,6 +82,8 @@ printf '[[]]\n' >"$STUB_STATE/releases.json"
 out=$(run_publish) || fail "fresh publish"
 grep -q 'Published v9.9-1 with 6 verified assets' <<<"$out" || fail "fresh publish output"
 grep -q 'release create v9.9-1 --draft' "$STUB_STATE/calls" || fail "draft staging"
+grep -q -- '--verify-tag' "$STUB_STATE/calls" || fail "verify-tag flag"
+grep -q -- '--target abc123' "$STUB_STATE/calls" || fail "target flag"
 
 # Interrupted own draft: deleted and restaged.
 cat >"$STUB_STATE/releases.json" <<'JSON'

@@ -66,6 +66,12 @@ jobs:
               UPSTREAM_TAG=$(latest_upstream_tag)
               if [[ -n "$UPSTREAM_TAG" ]]; then
                 COVERED=$(version_covered "$GITHUB_REPOSITORY" "$UPSTREAM_TAG")
+                if [[ "$COVERED" == true ]]; then
+                  # A runner that died after publishing but before
+                  # immutable verification must not read as covered
+                  # and green forever; re-verify before skipping.
+                  verify_covered_release "$GITHUB_REPOSITORY" "$UPSTREAM_TAG"
+                fi
                 if [[ "$COVERED" == false ]]; then
                   RELEASE_TAG="$UPSTREAM_TAG-1"
                   TAG_SHA=$(release_tag_commit "$GITHUB_REPOSITORY" "$RELEASE_TAG")
@@ -290,9 +296,12 @@ jobs:
       TMUX_VERSION: ${{ needs.setup.outputs.tmux_version }}
       BUILD_SHA: ${{ needs.setup.outputs.build_sha }}
     steps:
+      # Default ref on purpose: schedule retries pin BUILD_SHA to the
+      # pre-existing tag commit for the build, but the publisher must
+      # stay current -- checking out build_sha would run a stale (or
+      # nonexistent, for pre-script tags) publish_release.sh.
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
-          ref: ${{ needs.setup.outputs.build_sha }}
           persist-credentials: false
 
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
