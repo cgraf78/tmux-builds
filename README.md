@@ -23,7 +23,7 @@ Two types of builds are provided:
 
 Each release includes `LICENSES.tar.gz` and a `SHA256SUMS` manifest for the archives.
 
-The daily workflow checks the [latest stable release from `tmux/tmux-builds`](https://github.com/tmux/tmux-builds/releases/latest). When that version is newer than the published downstream versions, the workflow publishes revision `-1` after all four builds pass. On other days, it verifies a preview build. Pushing a `v*` tag publishes the requested stable build revision. Publication stages a draft, verifies the exact asset inventory and digests, then publishes and verifies the release is immutable; an interrupted run's own draft is restaged by the next schedule rather than leaving an incomplete release. Running the workflow manually verifies a preview build and uploads its artifacts to GitHub Actions.
+The daily workflow checks the [latest stable release from `tmux/tmux-builds`](https://github.com/tmux/tmux-builds/releases/latest). When that version is newer than the published downstream versions, the workflow publishes revision `-1` after all four builds pass. On other days, it verifies a preview build. Pushing a `v*` tag publishes the requested stable build revision. Publication stages a draft, verifies the exact asset inventory and digests, then publishes and verifies the release is immutable; an interrupted scheduled run's own draft is restaged by the next schedule rather than leaving an incomplete release (an interrupted manual rebuild draft needs a manual rerun). Running the workflow manually verifies a preview build and uploads its artifacts to GitHub Actions.
 
 ## Installation
 

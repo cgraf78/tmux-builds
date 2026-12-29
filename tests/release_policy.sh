@@ -96,4 +96,26 @@ if latest_upstream_tag || version_covered downstream/builds v3.8 || release_tag_
   exit 1
 fi
 
+# verify_covered_release: complete immutable covering release passes;
+# mutable or incomplete alarms instead of skipping as covered.
+gh() { printf '%s\n' "$response"; }
+assets='[{"state":"uploaded"},{"state":"uploaded"},{"state":"uploaded"},{"state":"uploaded"},{"state":"uploaded"},{"state":"uploaded"}]'
+response='[[{"tag_name":"v3.8a-1","draft":false,"prerelease":false,"immutable":true,"assets":'$assets'}]]'
+verify_covered_release cgraf78/tmux-builds v3.8a
+response='[[{"tag_name":"v3.8a-1","draft":false,"prerelease":false,"immutable":false,"assets":'$assets'}]]'
+if verify_covered_release cgraf78/tmux-builds v3.8a 2>/dev/null; then
+  echo 'Mutable covering release accepted' >&2
+  exit 1
+fi
+response='[[{"tag_name":"v3.8a-1","draft":false,"prerelease":false,"immutable":true,"assets":[{"state":"uploaded"}]}]]'
+if verify_covered_release cgraf78/tmux-builds v3.8a 2>/dev/null; then
+  echo 'Incomplete covering release accepted' >&2
+  exit 1
+fi
+response='[[]]'
+if verify_covered_release cgraf78/tmux-builds v3.8a 2>/dev/null; then
+  echo 'Missing covering release accepted' >&2
+  exit 1
+fi
+
 echo 'Release policy tests passed.'

@@ -56,3 +56,30 @@ release_tag_commit() {
     fi
   done <<<"$refs"
 }
+
+# The covering release must be a verified complete immutable release;
+# anything else fails loud instead of skipping as covered.
+verify_covered_release() {
+  local repo=$1 upstream_tag=$2 release
+  release=$(
+    gh api --paginate --slurp "repos/$repo/releases?per_page=100" |
+      jq -c --arg base "${upstream_tag#v}" '
+        [.[][] | select(.draft == false and .prerelease == false)
+         | select(.tag_name | test("^v" + $base + "(-[0-9]+)?$"))]
+        | sort_by(.tag_name) | last // empty'
+  )
+  if [[ -z $release ]]; then
+    printf 'No covering release found for %s to verify\n' "$upstream_tag" >&2
+    return 1
+  fi
+  if [[ $(jq -r '.immutable' <<<"$release") != true ]]; then
+    printf 'ALARM: covering release %s is not immutable; do not adopt it.\n' \
+      "$(jq -r '.tag_name' <<<"$release")" >&2
+    return 1
+  fi
+  if [[ $(jq '[.assets[] | select(.state == "uploaded")] | length' <<<"$release") -ne 6 ]]; then
+    printf 'Covering release %s does not have the complete 6-asset set.\n' \
+      "$(jq -r '.tag_name' <<<"$release")" >&2
+    return 1
+  fi
+}

@@ -147,6 +147,10 @@ if [[ $(jq -r '.draft' <<<"$published") != false ||
   exit 1
 fi
 verify_inventory "$published" "Release $tag"
+if [[ $(tag_commit) != "$target_sha" ]]; then
+  printf 'Tag %s moved during publication; inspect release %s.\n' "$tag" "$tag" >&2
+  exit 1
+fi
 if [[ $(jq -r '.immutable' <<<"$published") != true ]]; then
   printf 'ALARM: release %s published but is not immutable; enable immutable releases and do not adopt it.\n' \
     "$tag" >&2
